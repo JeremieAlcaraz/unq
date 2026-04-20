@@ -235,7 +235,8 @@ func pickWithGum(items []catalog.Item, gum *ui.Gum) (string, error) {
 		if i < 5 {
 			prefix = "★ "
 		}
-		label := fmt.Sprintf("%s%-36s (%s)", prefix, it.Name, catalog.RelativeTime(it.Added))
+		source := catalog.DisplayPath(it.SourceDir)
+		label := fmt.Sprintf("%s%-34s (%s)  %s", prefix, it.Name, catalog.RelativeTime(it.Added), source)
 		labels = append(labels, label)
 		lookup[label] = it.Path
 	}

@@ -39,7 +39,7 @@ Par défaut, `unq` scanne :
 - `~/.local/bin` (binaires)
 - `/opt/homebrew/bin` (binaires)
 
-Les éléments sont affichés triés par **date d'ajout** (les plus récents en haut).
+Les éléments sont affichés triés par **date d'ajout** (les plus récents en haut), avec leur **dossier source** (`/Applications`, `~/.local/bin`, etc.).
 
 ## Config YAML
 

@@ -15,10 +15,12 @@ type pickerItem struct {
 	item catalog.Item
 }
 
-func (p pickerItem) FilterValue() string { return p.item.Name + " " + p.item.Path }
-func (p pickerItem) Title() string       { return p.item.Name }
+func (p pickerItem) FilterValue() string {
+	return p.item.Name + " " + p.item.Path + " " + p.item.SourceDir
+}
+func (p pickerItem) Title() string { return p.item.Name }
 func (p pickerItem) Description() string {
-	return fmt.Sprintf("%s • %s", catalog.RelativeTime(p.item.Added), p.item.Path)
+	return fmt.Sprintf("%s • %s • %s", catalog.RelativeTime(p.item.Added), catalog.DisplayPath(p.item.SourceDir), catalog.DisplayPath(p.item.Path))
 }
 
 type pickerModel struct {
