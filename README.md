@@ -2,7 +2,8 @@
 
 Petit CLI macOS pour supprimer le flag de quarantaine (`com.apple.quarantine`) sur une app **ou un binaire**.
 
-Si `gum` est installé, `unq` utilise automatiquement une UI plus esthétique (style, filter, confirm), proche de ton script original.
+`unq` embarque maintenant une UI native Go (Bubble Tea + Lip Gloss), sans dépendances externes, inspirée du script original.
+Tu peux encore activer `gum` explicitement avec `--gum` si tu veux comparer.
 
 ## Pourquoi
 
@@ -26,7 +27,7 @@ unq
 unq --interactive
 unq --dry-run
 unq --verbose
-unq --no-gum   # forcer le mode texte
+unq --gum      # utiliser gum si installé
 ```
 
 ## Picker + sources scannées
