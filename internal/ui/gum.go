@@ -25,19 +25,19 @@ func (g *Gum) Header() {
 		"--foreground", "212",
 		"--border", "rounded",
 		"--border-foreground", "135",
-		"--padding", "0", "3",
-		"--margin", "0", "1",
+		"--padding", "0 3",
+		"--margin", "0 1",
 		"🔓  unq",
 		"   Retire com.apple.quarantine (apps + binaires)",
 	)
 }
 
 func (g *Gum) Hint(text string) {
-	_ = g.runInteractive("style", "--foreground", "241", "--margin", "0", "2", text)
+	_ = g.runInteractive("style", "--foreground", "241", "--margin", "0 2", text)
 }
 
 func (g *Gum) InfoBox(lines ...string) {
-	args := []string{"style", "--border", "normal", "--border-foreground", "135", "--padding", "0", "2", "--margin", "0", "1"}
+	args := []string{"style", "--border", "normal", "--border-foreground", "135", "--padding", "0 2", "--margin", "0 1"}
 	args = append(args, lines...)
 	_ = g.runInteractive(args...)
 }
@@ -47,8 +47,8 @@ func (g *Gum) Success(msg string) {
 		"--foreground", "76",
 		"--border", "rounded",
 		"--border-foreground", "76",
-		"--padding", "0", "2",
-		"--margin", "0", "1",
+		"--padding", "0 2",
+		"--margin", "0 1",
 		msg,
 	)
 }
@@ -58,8 +58,8 @@ func (g *Gum) Error(msg string) {
 		"--foreground", "196",
 		"--border", "rounded",
 		"--border-foreground", "196",
-		"--padding", "0", "2",
-		"--margin", "0", "1",
+		"--padding", "0 2",
+		"--margin", "0 1",
 		msg,
 	)
 }
