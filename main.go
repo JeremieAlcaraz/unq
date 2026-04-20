@@ -26,7 +26,14 @@ type options struct {
 	dryRun      bool
 	verbose     bool
 	noGum       bool
+	showVersion bool
 }
+
+var (
+	version = "dev"
+	commit  = "none"
+	date    = "unknown"
+)
 
 var errCanceled = errors.New("annulé")
 
@@ -40,6 +47,11 @@ func run(args []string) int {
 		fmt.Fprintf(os.Stderr, "✗ %v\n", err)
 		printUsage()
 		return exitUsage
+	}
+
+	if opts.showVersion {
+		fmt.Printf("unq %s (commit=%s, date=%s)\n", version, commit, date)
+		return 0
 	}
 
 	interactive := isInteractiveTerminal()
@@ -179,6 +191,7 @@ func parseArgs(args []string) (options, []string, error) {
 	fs.BoolVar(&opts.dryRun, "dry-run", false, "afficher ce qui serait fait")
 	fs.BoolVar(&opts.verbose, "verbose", false, "logs détaillés")
 	fs.BoolVar(&opts.noGum, "no-gum", false, "désactiver gum et forcer l'UI native")
+	fs.BoolVar(&opts.showVersion, "version", false, "afficher la version")
 
 	if err := fs.Parse(args); err != nil {
 		return options{}, nil, err

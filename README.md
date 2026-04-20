@@ -84,6 +84,31 @@ But : garder le picker **ultra rapide** après le premier scan.
 - `5` échec de suppression
 - `6` annulation utilisateur
 
+## Release
+
+### Prévisualiser localement
+
+```bash
+goreleaser release --snapshot --clean
+```
+
+### Publier sur GitHub (automatique)
+
+Le workflow `.github/workflows/release.yml` publie une release à chaque tag `v*`.
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+### Publier sur Gitea (manuel)
+
+```bash
+goreleaser release --skip=publish --clean
+tea releases create --login Marigold --repo jeremiealcaraz/unq --tag v0.1.0 --title v0.1.0
+tea releases attach --login Marigold --repo jeremiealcaraz/unq --tag v0.1.0 dist/*
+```
+
 ## Développement
 
 ```bash
