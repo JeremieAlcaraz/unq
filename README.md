@@ -1,6 +1,6 @@
 # unq
 
-Petit CLI macOS pour supprimer le flag de quarantaine (`com.apple.quarantine`) sur une app.
+Petit CLI macOS pour supprimer le flag de quarantaine (`com.apple.quarantine`) sur une app **ou un binaire**.
 
 ## Pourquoi
 
@@ -10,37 +10,76 @@ Le script Bash initial (`unquarantine.sh`) fonctionne bien, mais `unq` vise à �
 - simple à distribuer via **releases**
 - sans dépendances runtime externes (`gum`, `python3`)
 
-## MVP visé
-
-1. `unq /path/to/App.app` supprime la quarantaine
-2. `unq --interactive` liste les apps de `/Applications` et permet de choisir
-3. `unq --dry-run` et `unq --verbose`
-4. pipeline de build/release avec `goreleaser`
-
-## Usage actuel
+## Usage
 
 ```bash
+# mode direct
 unq /Applications/Foo.app
+unq ~/.local/bin/mon-binaire
+
+# picker par défaut (si lancé dans un terminal)
+unq
+
+# options
+unq --interactive
+unq --dry-run
+unq --verbose
 ```
 
-Codes de sortie:
+## Picker + sources scannées
+
+Par défaut, `unq` scanne :
+
+- `/Applications` (apps)
+- `~/Applications` (apps)
+- `~/.local/bin` (binaires)
+- `/opt/homebrew/bin` (binaires)
+
+Les éléments sont affichés triés par **date d'ajout** (les plus récents en haut).
+
+## Config YAML
+
+Fichier créé automatiquement à la première exécution :
+
+`~/.config/unq/config.yaml`
+
+Exemple :
+
+```yaml
+scan_paths:
+  - path: /Applications
+    kind: app
+  - path: ~/Applications
+    kind: app
+  - path: ~/.local/bin
+    kind: bin
+  - path: /opt/homebrew/bin
+    kind: bin
+max_display: 25
+```
+
+Tu peux ajouter/supprimer des `scan_paths` librement.
+
+## Cache incrémental
+
+`unq` garde un cache dans `~/Library/Caches/unq/cache.json` :
+
+- si un dossier n'a pas changé, il n'est pas rescanné
+- seules les nouveautés/changements sont recalculés
+
+But : garder le picker **ultra rapide** après le premier scan.
+
+## Codes de sortie
 
 - `0` succès
 - `2` usage invalide
 - `3` chemin introuvable
-- `4` chemin invalide (pas un bundle `.app`)
-- `5` échec de suppression (permissions, etc.)
+- `4` chemin invalide (ni `.app`, ni binaire exécutable)
+- `5` échec de suppression
+- `6` annulation utilisateur
 
 ## Développement
 
 ```bash
 go test ./...
 ```
-
-## Statut
-
-- ✅ Repo initialisé
-- ✅ MVP #3 (mode chemin) implémenté
-- ⏳ `--interactive`
-- ⏳ `--dry-run` / `--verbose`
-- ⏳ Goreleaser + releases
