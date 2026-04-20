@@ -9,28 +9,48 @@ import (
 	"strings"
 )
 
-var ErrInvalidAppPath = errors.New("le chemin doit pointer vers un bundle .app")
+var ErrInvalidTargetPath = errors.New("le chemin doit pointer vers un .app ou un binaire exécutable")
 
-func ValidateAppPath(path string) error {
+type TargetKind string
+
+const (
+	TargetApp    TargetKind = "app"
+	TargetBinary TargetKind = "bin"
+)
+
+func ValidateTargetPath(path string) (TargetKind, error) {
 	cleanPath := filepath.Clean(path)
-	if !strings.HasSuffix(strings.ToLower(cleanPath), ".app") {
-		return ErrInvalidAppPath
-	}
-
 	info, err := os.Stat(cleanPath)
 	if err != nil {
-		return err
+		return "", err
 	}
 
-	if !info.IsDir() {
-		return fmt.Errorf("%w: %s n'est pas un dossier", ErrInvalidAppPath, cleanPath)
+	if info.IsDir() {
+		if strings.HasSuffix(strings.ToLower(cleanPath), ".app") {
+			return TargetApp, nil
+		}
+		return "", ErrInvalidTargetPath
 	}
 
-	return nil
+	if info.Mode()&0o111 == 0 {
+		return "", ErrInvalidTargetPath
+	}
+
+	return TargetBinary, nil
 }
 
-func RemoveQuarantine(path string) error {
-	cmd := exec.Command("xattr", "-r", "-d", "com.apple.quarantine", path)
+func RemoveQuarantine(path string, kind TargetKind, dryRun bool) error {
+	args := []string{"-d", "com.apple.quarantine", path}
+	if kind == TargetApp {
+		args = append([]string{"-r"}, args...)
+	}
+
+	if dryRun {
+		fmt.Printf("• dry-run: xattr %s\n", strings.Join(quoteArgs(args), " "))
+		return nil
+	}
+
+	cmd := exec.Command("xattr", args...)
 	output, err := cmd.CombinedOutput()
 	if err != nil {
 		msg := strings.TrimSpace(string(output))
@@ -45,4 +65,12 @@ func RemoveQuarantine(path string) error {
 	}
 
 	return nil
+}
+
+func quoteArgs(args []string) []string {
+	out := make([]string, 0, len(args))
+	for _, a := range args {
+		out = append(out, fmt.Sprintf("%q", a))
+	}
+	return out
 }

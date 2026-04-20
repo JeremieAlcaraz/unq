@@ -6,8 +6,8 @@ import (
 	"testing"
 )
 
-func TestRunUsageWhenNoArgs(t *testing.T) {
-	if got := run(nil); got != exitUsage {
+func TestRunUsageWhenTooManyArgs(t *testing.T) {
+	if got := run([]string{"a", "b"}); got != exitUsage {
 		t.Fatalf("expected %d, got %d", exitUsage, got)
 	}
 }
@@ -18,14 +18,14 @@ func TestRunPathNotFound(t *testing.T) {
 	}
 }
 
-func TestRunInvalidExtension(t *testing.T) {
+func TestRunInvalidTarget(t *testing.T) {
 	tmp := t.TempDir()
 	file := filepath.Join(tmp, "foo.txt")
 	if err := os.WriteFile(file, []byte("x"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
-	if got := run([]string{file}); got != exitInvalidAppBundle {
-		t.Fatalf("expected %d, got %d", exitInvalidAppBundle, got)
+	if got := run([]string{file}); got != exitInvalidTargetPath {
+		t.Fatalf("expected %d, got %d", exitInvalidTargetPath, got)
 	}
 }
