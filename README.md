@@ -84,6 +84,15 @@ But : garder le picker **ultra rapide** après le premier scan.
 - `5` échec de suppression
 - `6` annulation utilisateur
 
+## Installation
+
+### Homebrew (tap perso)
+
+```bash
+brew tap JeremieAlcaraz/tap https://github.com/JeremieAlcaraz/homebrew-tap
+brew install unq
+```
+
 ## Release
 
 ### Prévisualiser localement
