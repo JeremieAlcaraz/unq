@@ -17,6 +17,30 @@ Le script Bash initial (`unquarantine.sh`) fonctionne bien, mais `unq` vise à �
 3. `unq --dry-run` et `unq --verbose`
 4. pipeline de build/release avec `goreleaser`
 
+## Usage actuel
+
+```bash
+unq /Applications/Foo.app
+```
+
+Codes de sortie:
+
+- `0` succès
+- `2` usage invalide
+- `3` chemin introuvable
+- `4` chemin invalide (pas un bundle `.app`)
+- `5` échec de suppression (permissions, etc.)
+
+## Développement
+
+```bash
+go test ./...
+```
+
 ## Statut
 
-🚧 Initialisation du repo + création des issues d'implémentation.
+- ✅ Repo initialisé
+- ✅ MVP #3 (mode chemin) implémenté
+- ⏳ `--interactive`
+- ⏳ `--dry-run` / `--verbose`
+- ⏳ Goreleaser + releases
