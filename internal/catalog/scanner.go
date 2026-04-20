@@ -11,10 +11,11 @@ import (
 )
 
 type Item struct {
-	Path  string
-	Name  string
-	Kind  Kind
-	Added time.Time
+	Path      string
+	Name      string
+	Kind      Kind
+	SourceDir string
+	Added     time.Time
 }
 
 type Scanner struct {
@@ -44,10 +45,11 @@ func (s Scanner) Build(cfg Config) ([]Item, error) {
 			continue
 		}
 		items = append(items, Item{
-			Path:  e.Path,
-			Name:  e.Name,
-			Kind:  e.Kind,
-			Added: time.Unix(e.AddedUnix, 0),
+			Path:      e.Path,
+			Name:      e.Name,
+			Kind:      e.Kind,
+			SourceDir: e.SourceDir,
+			Added:     time.Unix(e.AddedUnix, 0),
 		})
 	}
 
