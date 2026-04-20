@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
+	"time"
 
 	"unq/internal/catalog"
 	"unq/internal/ui"
@@ -138,27 +138,23 @@ func run(args []string) int {
 
 	if opts.dryRun {
 		if err := unq.RemoveQuarantine(target, kind, true); err != nil {
-			reportError(gum, fmt.Sprintf("impossible de supprimer la quarantaine: %v", err))
+			reportOperationFailed(gum, opts.verbose, err)
 			return exitOperationFailed
 		}
-	} else if gum != nil {
-		out, err := gum.Spin("  Suppression du flag quarantaine...", "xattr", unq.XattrArgs(target, kind)...)
-		if err != nil && !unq.IsNoSuchXattr(out) {
-			reportError(gum, fmt.Sprintf("impossible de supprimer la quarantaine: %v", strings.TrimSpace(out)))
-			return exitOperationFailed
-		}
-	} else {
-		if err := unq.RemoveQuarantine(target, kind, false); err != nil {
-			reportError(gum, fmt.Sprintf("impossible de supprimer la quarantaine: %v", err))
-			return exitOperationFailed
-		}
+		reportSuccess(gum, "✓ dry-run OK: "+target)
+		return 0
 	}
 
-	if opts.dryRun {
-		reportSuccess(gum, "✓ dry-run OK: "+target)
-	} else {
-		reportSuccess(gum, "✓ quarantaine supprimée: "+target)
+	err = ui.RunSpinner("  Suppression du flag quarantaine...", 650*time.Millisecond, func() error {
+		return unq.RemoveQuarantine(target, kind, false)
+	})
+	if err != nil {
+		reportOperationFailed(gum, opts.verbose, err)
+		return exitOperationFailed
 	}
+
+	targetName := filepath.Base(target)
+	reportSuccess(gum, fmt.Sprintf("✓  %s est maintenant débloquée !", targetName))
 	return 0
 }
 
@@ -204,7 +200,16 @@ func pickTarget(verbose bool, gum *ui.Gum) (string, error) {
 	}
 
 	scanner := catalog.Scanner{Verbose: verbose}
-	items, err := scanner.Build(cfg)
+	var items []catalog.Item
+	if verbose {
+		items, err = scanner.Build(cfg)
+	} else {
+		err = ui.RunSpinner("  Chargement des apps/binaires...", 450*time.Millisecond, func() error {
+			var scanErr error
+			items, scanErr = scanner.Build(cfg)
+			return scanErr
+		})
+	}
 	if err != nil {
 		return "", err
 	}
@@ -269,6 +274,18 @@ func reportCanceled(g *ui.Gum) {
 		return
 	}
 	ui.Canceled("Annulé.")
+}
+
+func reportOperationFailed(g *ui.Gum, verbose bool, err error) {
+	if verbose {
+		reportError(g, fmt.Sprintf("Échec — %v", err))
+		return
+	}
+	if g != nil {
+		g.Error("  ✗  Échec — vérifiez les permissions sudo.")
+		return
+	}
+	ui.Error("  ✗  Échec — vérifiez les permissions sudo.")
 }
 
 func reportError(g *ui.Gum, msg string) {
