@@ -27,8 +27,8 @@ func (g *Gum) Header() {
 		"--border-foreground", "135",
 		"--padding", "0 3",
 		"--margin", "0 1",
-		"🔓  unq",
-		"   Retire com.apple.quarantine (apps + binaires)",
+		"🔓  Unquarantine App",
+		"   Supprime le flag quarantaine macOS",
 	)
 }
 

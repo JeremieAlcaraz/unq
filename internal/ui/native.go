@@ -26,7 +26,7 @@ func Header() {
 		Margin(0, 1)
 
 	fmt.Println()
-	fmt.Println(box.Render("🔓  unq\n   Retire com.apple.quarantine (apps + binaires)"))
+	fmt.Println(box.Render("🔓  Unquarantine App\n   Supprime le flag quarantaine macOS"))
 	fmt.Println()
 }
 

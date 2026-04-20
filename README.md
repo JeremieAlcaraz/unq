@@ -41,6 +41,8 @@ Par défaut, `unq` scanne :
 
 Les éléments sont affichés triés par **date d'ajout** (les plus récents en haut), avec leur **dossier source** (`/Applications`, `~/.local/bin`, etc.).
 
+L'UI affiche aussi des animations de chargement (spinner) au scan et lors de la suppression, comme dans le script d'origine.
+
 ## Config YAML
 
 Fichier créé automatiquement à la première exécution :
