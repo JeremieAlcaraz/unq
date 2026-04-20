@@ -53,6 +53,10 @@ func (g *Gum) Success(msg string) {
 	)
 }
 
+func (g *Gum) Canceled(msg string) {
+	_ = g.runInteractive("style", "--foreground", "241", msg)
+}
+
 func (g *Gum) Error(msg string) {
 	_ = g.runInteractive("style",
 		"--foreground", "196",
@@ -82,6 +86,22 @@ func (g *Gum) Confirm(prompt string) (bool, error) {
 		return false, err
 	}
 	return true, nil
+}
+
+func (g *Gum) Spin(title string, command string, args ...string) (string, error) {
+	cmdArgs := []string{
+		"spin",
+		"--spinner", "dot",
+		"--spinner.foreground", "212",
+		"--title", title,
+		"--",
+		command,
+	}
+	cmdArgs = append(cmdArgs, args...)
+	cmd := exec.Command(g.Path, cmdArgs...)
+	cmd.Stdin = os.Stdin
+	out, err := cmd.CombinedOutput()
+	return strings.TrimSpace(string(out)), err
 }
 
 func (g *Gum) Filter(lines []string, placeholder string) (string, error) {

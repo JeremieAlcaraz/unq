@@ -55,6 +55,10 @@ func Success(text string) {
 	fmt.Println()
 }
 
+func Canceled(text string) {
+	fmt.Println(lipgloss.NewStyle().Foreground(gray).Render(text))
+}
+
 func Error(text string) {
 	fmt.Println()
 	fmt.Println(lipgloss.NewStyle().

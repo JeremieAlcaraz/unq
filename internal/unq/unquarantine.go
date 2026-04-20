@@ -39,11 +39,16 @@ func ValidateTargetPath(path string) (TargetKind, error) {
 	return TargetBinary, nil
 }
 
-func RemoveQuarantine(path string, kind TargetKind, dryRun bool) error {
+func XattrArgs(path string, kind TargetKind) []string {
 	args := []string{"-d", "com.apple.quarantine", path}
 	if kind == TargetApp {
 		args = append([]string{"-r"}, args...)
 	}
+	return args
+}
+
+func RemoveQuarantine(path string, kind TargetKind, dryRun bool) error {
+	args := XattrArgs(path, kind)
 
 	if dryRun {
 		fmt.Printf("• dry-run: xattr %s\n", strings.Join(quoteArgs(args), " "))
@@ -54,7 +59,7 @@ func RemoveQuarantine(path string, kind TargetKind, dryRun bool) error {
 	output, err := cmd.CombinedOutput()
 	if err != nil {
 		msg := strings.TrimSpace(string(output))
-		if strings.Contains(msg, "No such xattr") {
+		if IsNoSuchXattr(msg) {
 			return nil
 		}
 
@@ -65,6 +70,10 @@ func RemoveQuarantine(path string, kind TargetKind, dryRun bool) error {
 	}
 
 	return nil
+}
+
+func IsNoSuchXattr(msg string) bool {
+	return strings.Contains(msg, "No such xattr")
 }
 
 func quoteArgs(args []string) []string {
