@@ -5,6 +5,8 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
+	"strings"
 
 	"unq/internal/catalog"
 	"unq/internal/ui"
@@ -23,7 +25,7 @@ type options struct {
 	interactive bool
 	dryRun      bool
 	verbose     bool
-	gum         bool
+	noGum       bool
 }
 
 var errCanceled = errors.New("annulé")
@@ -67,10 +69,11 @@ func run(args []string) int {
 	if opts.interactive {
 		picked, err := pickTarget(opts.verbose, gum)
 		if err != nil {
-			reportError(gum, err.Error())
 			if errors.Is(err, errCanceled) {
+				reportCanceled(gum)
 				return exitCanceled
 			}
+			reportError(gum, err.Error())
 			return exitOperationFailed
 		}
 		target = picked
@@ -94,16 +97,17 @@ func run(args []string) int {
 	}
 
 	if interactive && !opts.dryRun {
-		cmd := "xattr -d com.apple.quarantine"
+		cmdLine := "xattr -d com.apple.quarantine"
 		if kind == unq.TargetApp {
-			cmd = "xattr -r -d com.apple.quarantine"
+			cmdLine = "xattr -r -d com.apple.quarantine"
 		}
+		displayName := filepath.Base(target)
 
 		if gum != nil {
 			gum.InfoBox(
-				"  Cible : "+target,
-				"  Type  : "+string(kind),
-				"  Cmd   : "+cmd,
+				"  App  : "+displayName,
+				"  Path : "+target,
+				"  Cmd  : "+cmdLine,
 			)
 			ok, err := gum.Confirm("  Supprimer la quarantaine ?")
 			if err != nil {
@@ -111,14 +115,14 @@ func run(args []string) int {
 				return exitOperationFailed
 			}
 			if !ok {
-				reportError(gum, "annulé")
+				reportCanceled(gum)
 				return exitCanceled
 			}
 		} else {
 			ui.InfoBox(
-				"  Cible : "+target,
-				"  Type  : "+string(kind),
-				"  Cmd   : "+cmd,
+				"  App  : "+displayName,
+				"  Path : "+target,
+				"  Cmd  : "+cmdLine,
 			)
 			ok, err := ui.Confirm("  Supprimer la quarantaine ?")
 			if err != nil {
@@ -126,15 +130,28 @@ func run(args []string) int {
 				return exitOperationFailed
 			}
 			if !ok {
-				reportError(gum, "annulé")
+				reportCanceled(gum)
 				return exitCanceled
 			}
 		}
 	}
 
-	if err := unq.RemoveQuarantine(target, kind, opts.dryRun); err != nil {
-		reportError(gum, fmt.Sprintf("impossible de supprimer la quarantaine: %v", err))
-		return exitOperationFailed
+	if opts.dryRun {
+		if err := unq.RemoveQuarantine(target, kind, true); err != nil {
+			reportError(gum, fmt.Sprintf("impossible de supprimer la quarantaine: %v", err))
+			return exitOperationFailed
+		}
+	} else if gum != nil {
+		out, err := gum.Spin("  Suppression du flag quarantaine...", "xattr", unq.XattrArgs(target, kind)...)
+		if err != nil && !unq.IsNoSuchXattr(out) {
+			reportError(gum, fmt.Sprintf("impossible de supprimer la quarantaine: %v", strings.TrimSpace(out)))
+			return exitOperationFailed
+		}
+	} else {
+		if err := unq.RemoveQuarantine(target, kind, false); err != nil {
+			reportError(gum, fmt.Sprintf("impossible de supprimer la quarantaine: %v", err))
+			return exitOperationFailed
+		}
 	}
 
 	if opts.dryRun {
@@ -146,10 +163,14 @@ func run(args []string) int {
 }
 
 func chooseGum(opts options, interactive bool) *ui.Gum {
-	if !interactive || !opts.gum {
+	if !interactive || opts.noGum {
 		return nil
 	}
-	return ui.Detect()
+	g := ui.Detect()
+	if g == nil {
+		return nil
+	}
+	return g
 }
 
 func parseArgs(args []string) (options, []string, error) {
@@ -161,7 +182,7 @@ func parseArgs(args []string) (options, []string, error) {
 	fs.BoolVar(&opts.interactive, "i", false, "ouvrir le picker")
 	fs.BoolVar(&opts.dryRun, "dry-run", false, "afficher ce qui serait fait")
 	fs.BoolVar(&opts.verbose, "verbose", false, "logs détaillés")
-	fs.BoolVar(&opts.gum, "gum", false, "utiliser gum (optionnel)")
+	fs.BoolVar(&opts.noGum, "no-gum", false, "désactiver gum et forcer l'UI native")
 
 	if err := fs.Parse(args); err != nil {
 		return options{}, nil, err
@@ -192,7 +213,7 @@ func pickTarget(verbose bool, gum *ui.Gum) (string, error) {
 	}
 
 	if gum != nil {
-		gum.Hint("★ = récentes    ↑↓ naviguer    tape pour filtrer")
+		gum.Hint("★ = récentes    ↑↓ naviguer    tape pour filtrer toutes les apps/binaires")
 		return pickWithGum(items, gum)
 	}
 
@@ -214,7 +235,7 @@ func pickWithGum(items []catalog.Item, gum *ui.Gum) (string, error) {
 		if i < 5 {
 			prefix = "★ "
 		}
-		label := fmt.Sprintf("%s%-38s (%s)", prefix, it.Name, catalog.RelativeTime(it.Added))
+		label := fmt.Sprintf("%s%-36s (%s)", prefix, it.Name, catalog.RelativeTime(it.Added))
 		labels = append(labels, label)
 		lookup[label] = it.Path
 	}
@@ -241,6 +262,14 @@ func isInteractiveTerminal() bool {
 	return fi.Mode()&os.ModeCharDevice != 0
 }
 
+func reportCanceled(g *ui.Gum) {
+	if g != nil {
+		g.Canceled("  Annulé.")
+		return
+	}
+	ui.Canceled("Annulé.")
+}
+
 func reportError(g *ui.Gum, msg string) {
 	if g != nil {
 		g.Error("  ✗  " + msg)
@@ -261,7 +290,7 @@ func printUsage() {
 	fmt.Fprintln(os.Stderr, "Usage:")
 	fmt.Fprintln(os.Stderr, "  unq /path/to/App.app")
 	fmt.Fprintln(os.Stderr, "  unq /path/to/binary")
-	fmt.Fprintln(os.Stderr, "  unq                 # picker natif par défaut")
+	fmt.Fprintln(os.Stderr, "  unq                 # picker par défaut")
 	fmt.Fprintln(os.Stderr, "  unq --interactive   # forcer le picker")
-	fmt.Fprintln(os.Stderr, "  unq --gum           # utiliser gum si installé")
+	fmt.Fprintln(os.Stderr, "  unq --no-gum        # forcer UI native")
 }
