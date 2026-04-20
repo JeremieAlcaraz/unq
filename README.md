@@ -2,6 +2,8 @@
 
 Petit CLI macOS pour supprimer le flag de quarantaine (`com.apple.quarantine`) sur une app **ou un binaire**.
 
+Si `gum` est installé, `unq` utilise automatiquement une UI plus esthétique (style, filter, confirm), proche de ton script original.
+
 ## Pourquoi
 
 Le script Bash initial (`unquarantine.sh`) fonctionne bien, mais `unq` vise à être :
@@ -24,6 +26,7 @@ unq
 unq --interactive
 unq --dry-run
 unq --verbose
+unq --no-gum   # forcer le mode texte
 ```
 
 ## Picker + sources scannées
