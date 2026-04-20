@@ -116,6 +116,9 @@ func (g *Gum) Filter(lines []string, placeholder string) (string, error) {
 		"--no-limit",
 	)
 	cmd.Stdin = strings.NewReader(strings.Join(lines, "\n") + "\n")
+	// gum dessine l'UI sur stderr: il faut le relier au terminal,
+	// sinon on a l'impression que ça "bloque".
+	cmd.Stderr = os.Stderr
 	out, err := cmd.Output()
 	if err != nil {
 		var ee *exec.ExitError
