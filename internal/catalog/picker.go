@@ -48,7 +48,7 @@ func Pick(items []Item, max int) (Item, error) {
 
 		fmt.Println()
 		for i, it := range display {
-			fmt.Printf("%2d) %-48s %s\n", i+1, it.Name, relTime(it.Added))
+			fmt.Printf("%2d) %-48s %s\n", i+1, it.Name, RelativeTime(it.Added))
 		}
 		if len(filtered) > len(display) {
 			fmt.Printf("... %d autres résultats (raffine le filtre)\n", len(filtered)-len(display))
