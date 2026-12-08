@@ -1,55 +1,55 @@
 # unq
 
-Petit CLI macOS pour supprimer le flag de quarantaine (`com.apple.quarantine`) sur une app **ou un binaire**.
+Tiny macOS CLI that removes the quarantine flag (`com.apple.quarantine`) from an app **or a binary**.
 
-`unq` détecte automatiquement `gum` et reprend le rendu du script original (style, picker, confirm, spinner).
-Sans `gum` (ou avec `--no-gum`), il bascule sur une UI native Go.
+`unq` detects `gum` automatically and uses it for the UI (style, picker, confirm, spinner).
+Without `gum` (or with `--no-gum`), it falls back to a native Go UI.
 
-## Pourquoi
+## Why
 
-Le script Bash initial (`unquarantine.sh`) fonctionne bien, mais `unq` vise à être :
+The original Bash script (`unquarantine.sh`) worked well, but `unq` aims to be:
 
-- portable sous forme d'un **binaire unique**
-- simple à distribuer via **releases**
-- sans dépendances runtime externes (`gum`, `python3`)
+- portable as a **single binary**
+- easy to ship through **releases**
+- free of runtime dependencies (`gum`, `python3`)
 
 ## Usage
 
 ```bash
-# mode direct
+# direct mode
 unq /Applications/Foo.app
-unq ~/.local/bin/mon-binaire
+unq ~/.local/bin/my-binary
 
-# picker par défaut (si lancé dans un terminal)
+# picker by default (when run in a terminal)
 unq
 
 # options
 unq --interactive
 unq --dry-run
 unq --verbose
-unq --no-gum   # forcer l'UI native
+unq --no-gum   # force the native UI
 ```
 
-## Picker + sources scannées
+## Picker and scanned folders
 
-Par défaut, `unq` scanne :
+By default, `unq` scans:
 
 - `/Applications` (apps)
 - `~/Applications` (apps)
-- `~/.local/bin` (binaires)
-- `/opt/homebrew/bin` (binaires)
+- `~/.local/bin` (binaries)
+- `/opt/homebrew/bin` (binaries)
 
-Les éléments sont affichés triés par **date d'ajout** (les plus récents en haut), avec leur **dossier source** (`/Applications`, `~/.local/bin`, etc.).
+Items are sorted by **date added** (newest first) and show their **source folder** (`/Applications`, `~/.local/bin`, etc.).
 
-L'UI affiche aussi des animations de chargement (spinner) au scan et lors de la suppression, comme dans le script d'origine.
+A spinner runs while scanning and while removing the flag.
 
-## Config YAML
+## YAML config
 
-Fichier créé automatiquement à la première exécution :
+Created automatically on first run:
 
 `~/.config/unq/config.yaml`
 
-Exemple :
+Example:
 
 ```yaml
 scan_paths:
@@ -64,29 +64,29 @@ scan_paths:
 max_display: 25
 ```
 
-Tu peux ajouter/supprimer des `scan_paths` librement.
+Add or remove `scan_paths` as you like.
 
-## Cache incrémental
+## Incremental cache
 
-`unq` garde un cache dans `~/Library/Caches/unq/cache.json` :
+`unq` keeps a cache in `~/Library/Caches/unq/cache.json`:
 
-- si un dossier n'a pas changé, il n'est pas rescanné
-- seules les nouveautés/changements sont recalculés
+- a folder that has not changed is not scanned again
+- only new or changed items are recomputed
 
-But : garder le picker **ultra rapide** après le premier scan.
+Goal: keep the picker **instant** after the first scan.
 
-## Codes de sortie
+## Exit codes
 
-- `0` succès
-- `2` usage invalide
-- `3` chemin introuvable
-- `4` chemin invalide (ni `.app`, ni binaire exécutable)
-- `5` échec de suppression
-- `6` annulation utilisateur
+- `0` success
+- `2` invalid usage
+- `3` path not found
+- `4` invalid path (neither a `.app` nor an executable binary)
+- `5` could not remove the flag
+- `6` cancelled by the user
 
-## Installation
+## Install
 
-### Homebrew (tap perso)
+### Homebrew
 
 ```bash
 brew tap JeremieAlcaraz/tap https://github.com/JeremieAlcaraz/homebrew-tap
@@ -95,30 +95,30 @@ brew install unq
 
 ## Release
 
-### Prévisualiser localement
+### Preview locally
 
 ```bash
 goreleaser release --snapshot --clean
 ```
 
-### Publier sur GitHub (automatique)
+### Publish on GitHub (automatic)
 
-Le workflow `.github/workflows/release.yml` publie une release à chaque tag `v*`.
+The `.github/workflows/release.yml` workflow publishes a release for every `v*` tag.
 
 ```bash
 git tag v0.1.0
 git push origin v0.1.0
 ```
 
-### Publier sur Gitea (manuel)
+### Publish on Gitea (manual)
 
 ```bash
 goreleaser release --skip=publish --clean
-tea releases create --login Marigold --repo jeremiealcaraz/unq --tag v0.1.0 --title v0.1.0
-tea releases attach --login Marigold --repo jeremiealcaraz/unq --tag v0.1.0 dist/*
+tea releases create --repo jeremiealcaraz/unq --tag v0.1.0 --title v0.1.0
+tea releases attach --repo jeremiealcaraz/unq --tag v0.1.0 dist/*
 ```
 
-## Développement
+## Development
 
 ```bash
 go test ./...
